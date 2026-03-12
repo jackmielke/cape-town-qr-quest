@@ -228,7 +228,11 @@ export default function PlayGame() {
         {joined && game.status === "active" && !game.show_leaderboard && currentQuestion && (
           <motion.div key={game.current_question_index} initial={{ x: 50, opacity: 0 }} animate={{ x: 0, opacity: 1 }} className="space-y-4 flex-1 flex flex-col">
             <div className="bg-card rounded-2xl p-5 shadow-card">
-              <p className="text-sm text-muted-foreground mb-3">Question {game.current_question_index + 1} of {questions.length}</p>
+              <div className="flex justify-between items-center mb-3">
+                <p className="text-sm text-muted-foreground">Q{game.current_question_index + 1}/{questions.length}</p>
+                {!answered && <CountdownTimer key={timerKey} seconds={TIMER_SECONDS} onTimeout={handleTimeout} />}
+                {answered && <span className="text-sm text-muted-foreground">⏱ Locked in</span>}
+              </div>
               <h2 className="font-display text-xl font-bold">{currentQuestion.question}</h2>
             </div>
 
