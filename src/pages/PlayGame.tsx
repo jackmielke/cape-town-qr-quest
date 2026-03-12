@@ -33,6 +33,7 @@ export default function PlayGame() {
   const [loading, setLoading] = useState(true);
   const [players, setPlayers] = useState<Player[]>([]);
   const [answeredQuestions, setAnsweredQuestions] = useState<Set<number>>(new Set());
+  const [timerKey, setTimerKey] = useState(0);
 
   // Find game by pin
   useEffect(() => {
