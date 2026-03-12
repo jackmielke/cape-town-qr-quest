@@ -101,7 +101,7 @@ export default function HostGame() {
     setTimerKey(k => k + 1);
   };
 
-  const nextQuestion = async () => {
+  const nextQuestion = useCallback(async () => {
     if (!gameId) return;
     const next = currentQ + 1;
     if (next >= questions.length) {
@@ -117,9 +117,10 @@ export default function HostGame() {
       return;
     }
     setShowLeaderboard(false);
+    setTimerKey(k => k + 1);
     await supabase.from("games").update({ current_question_index: next, show_leaderboard: false }).eq("id", gameId);
     setCurrentQ(next);
-  };
+  }, [gameId, currentQ, roundStart, showLeaderboard]);
 
   const continueFromLeaderboard = async () => {
     if (!gameId) return;
