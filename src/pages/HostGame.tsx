@@ -98,6 +98,7 @@ export default function HostGame() {
     setStatus("active");
     setCurrentQ(0);
     setShowLeaderboard(false);
+    setTimerKey(k => k + 1);
   };
 
   const nextQuestion = async () => {
