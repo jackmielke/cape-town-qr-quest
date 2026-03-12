@@ -127,6 +127,7 @@ export default function HostGame() {
     const next = currentQ + 1;
     setRoundStart(next);
     setShowLeaderboard(false);
+    setTimerKey(k => k + 1);
     await supabase.from("games").update({ current_question_index: next, show_leaderboard: false }).eq("id", gameId);
     setCurrentQ(next);
   };
