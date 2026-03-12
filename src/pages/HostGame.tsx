@@ -1,11 +1,12 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { generatePin, getGameUrl } from "@/lib/gameUtils";
-import { questions, QUESTIONS_PER_ROUND } from "@/data/questions";
+import { questions, QUESTIONS_PER_ROUND, TIMER_SECONDS } from "@/data/questions";
 import { QRCodeSVG } from "qrcode.react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Trophy, Users, Play, ArrowRight, RotateCcw, Home } from "lucide-react";
+import CountdownTimer from "@/components/CountdownTimer";
 import { Button } from "@/components/ui/button";
 
 interface Player {
