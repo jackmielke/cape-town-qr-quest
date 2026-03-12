@@ -208,7 +208,10 @@ export default function HostGame() {
           <motion.div key={currentQ} initial={{ x: 50, opacity: 0 }} animate={{ x: 0, opacity: 1 }} className="space-y-6">
             <div className="bg-card rounded-2xl p-6 shadow-card">
               <div className="flex justify-between items-center mb-2 text-sm text-muted-foreground">
-                <span>Question {currentQ + 1} of {questions.length}</span>
+                <div className="flex items-center gap-3">
+                  <span>Q{currentQ + 1}/{questions.length}</span>
+                  <CountdownTimer key={timerKey} seconds={TIMER_SECONDS} onTimeout={nextQuestion} />
+                </div>
                 <span>{answeredCount}/{players.length} answered</span>
               </div>
               <div className="w-full bg-muted rounded-full h-2 mb-6">
