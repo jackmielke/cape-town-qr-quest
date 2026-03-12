@@ -159,3 +159,4 @@ export const questions: Question[] = [
 ];
 
 export const QUESTIONS_PER_ROUND = 5;
+export const TIMER_SECONDS = 10;

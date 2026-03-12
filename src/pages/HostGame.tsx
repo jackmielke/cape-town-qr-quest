@@ -1,11 +1,12 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { generatePin, getGameUrl } from "@/lib/gameUtils";
-import { questions, QUESTIONS_PER_ROUND } from "@/data/questions";
+import { questions, QUESTIONS_PER_ROUND, TIMER_SECONDS } from "@/data/questions";
 import { QRCodeSVG } from "qrcode.react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Trophy, Users, Play, ArrowRight, RotateCcw, Home } from "lucide-react";
+import CountdownTimer from "@/components/CountdownTimer";
 import { Button } from "@/components/ui/button";
 
 interface Player {
@@ -30,6 +31,7 @@ export default function HostGame() {
   const [showLeaderboard, setShowLeaderboard] = useState(false);
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [roundStart, setRoundStart] = useState(0);
+  const [timerKey, setTimerKey] = useState(0);
 
   // Create game on mount
   useEffect(() => {
@@ -96,9 +98,10 @@ export default function HostGame() {
     setStatus("active");
     setCurrentQ(0);
     setShowLeaderboard(false);
+    setTimerKey(k => k + 1);
   };
 
-  const nextQuestion = async () => {
+  const nextQuestion = useCallback(async () => {
     if (!gameId) return;
     const next = currentQ + 1;
     if (next >= questions.length) {
@@ -114,15 +117,17 @@ export default function HostGame() {
       return;
     }
     setShowLeaderboard(false);
+    setTimerKey(k => k + 1);
     await supabase.from("games").update({ current_question_index: next, show_leaderboard: false }).eq("id", gameId);
     setCurrentQ(next);
-  };
+  }, [gameId, currentQ, roundStart, showLeaderboard]);
 
   const continueFromLeaderboard = async () => {
     if (!gameId) return;
     const next = currentQ + 1;
     setRoundStart(next);
     setShowLeaderboard(false);
+    setTimerKey(k => k + 1);
     await supabase.from("games").update({ current_question_index: next, show_leaderboard: false }).eq("id", gameId);
     setCurrentQ(next);
   };
@@ -203,7 +208,10 @@ export default function HostGame() {
           <motion.div key={currentQ} initial={{ x: 50, opacity: 0 }} animate={{ x: 0, opacity: 1 }} className="space-y-6">
             <div className="bg-card rounded-2xl p-6 shadow-card">
               <div className="flex justify-between items-center mb-2 text-sm text-muted-foreground">
-                <span>Question {currentQ + 1} of {questions.length}</span>
+                <div className="flex items-center gap-3">
+                  <span>Q{currentQ + 1}/{questions.length}</span>
+                  <CountdownTimer key={timerKey} seconds={TIMER_SECONDS} onTimeout={nextQuestion} />
+                </div>
                 <span>{answeredCount}/{players.length} answered</span>
               </div>
               <div className="w-full bg-muted rounded-full h-2 mb-6">

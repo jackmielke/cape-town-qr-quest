@@ -1,11 +1,12 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { questions } from "@/data/questions";
+import { questions, TIMER_SECONDS } from "@/data/questions";
 import { motion, AnimatePresence } from "framer-motion";
 import { CheckCircle2, XCircle, Trophy, Clock, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import CountdownTimer from "@/components/CountdownTimer";
 
 interface GameState {
   id: string;
@@ -32,6 +33,7 @@ export default function PlayGame() {
   const [loading, setLoading] = useState(true);
   const [players, setPlayers] = useState<Player[]>([]);
   const [answeredQuestions, setAnsweredQuestions] = useState<Set<number>>(new Set());
+  const [timerKey, setTimerKey] = useState(0);
 
   // Find game by pin
   useEffect(() => {
@@ -58,6 +60,7 @@ export default function PlayGame() {
         if (updated.current_question_index !== game.current_question_index && !answeredQuestions.has(updated.current_question_index)) {
           setSelectedAnswer(null);
           setAnswered(false);
+          setTimerKey(k => k + 1);
         }
       })
       .subscribe();
@@ -112,7 +115,7 @@ export default function PlayGame() {
     }
   };
 
-  const submitAnswer = async (answerIndex: number) => {
+  const submitAnswer = useCallback(async (answerIndex: number) => {
     if (!game || !playerId || answered) return;
     setSelectedAnswer(answerIndex);
     setAnswered(true);
@@ -127,7 +130,13 @@ export default function PlayGame() {
       selected_answer: answerIndex,
       is_correct: correct,
     });
-  };
+  }, [game, playerId, answered]);
+
+  const handleTimeout = useCallback(() => {
+    if (!game || answered) return;
+    // Auto-submit wrong answer (-1) on timeout
+    submitAnswer(-1);
+  }, [game, answered, submitAnswer]);
 
   if (loading) {
     return (
@@ -219,7 +228,11 @@ export default function PlayGame() {
         {joined && game.status === "active" && !game.show_leaderboard && currentQuestion && (
           <motion.div key={game.current_question_index} initial={{ x: 50, opacity: 0 }} animate={{ x: 0, opacity: 1 }} className="space-y-4 flex-1 flex flex-col">
             <div className="bg-card rounded-2xl p-5 shadow-card">
-              <p className="text-sm text-muted-foreground mb-3">Question {game.current_question_index + 1} of {questions.length}</p>
+              <div className="flex justify-between items-center mb-3">
+                <p className="text-sm text-muted-foreground">Q{game.current_question_index + 1}/{questions.length}</p>
+                {!answered && <CountdownTimer key={timerKey} seconds={TIMER_SECONDS} onTimeout={handleTimeout} />}
+                {answered && <span className="text-sm text-muted-foreground">⏱ Locked in</span>}
+              </div>
               <h2 className="font-display text-xl font-bold">{currentQuestion.question}</h2>
             </div>
 
