@@ -31,6 +31,7 @@ export default function HostGame() {
   const [showLeaderboard, setShowLeaderboard] = useState(false);
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [roundStart, setRoundStart] = useState(0);
+  const [timerKey, setTimerKey] = useState(0);
 
   // Create game on mount
   useEffect(() => {
