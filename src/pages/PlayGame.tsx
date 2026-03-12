@@ -60,6 +60,7 @@ export default function PlayGame() {
         if (updated.current_question_index !== game.current_question_index && !answeredQuestions.has(updated.current_question_index)) {
           setSelectedAnswer(null);
           setAnswered(false);
+          setTimerKey(k => k + 1);
         }
       })
       .subscribe();
