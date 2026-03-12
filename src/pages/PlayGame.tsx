@@ -115,7 +115,7 @@ export default function PlayGame() {
     }
   };
 
-  const submitAnswer = async (answerIndex: number) => {
+  const submitAnswer = useCallback(async (answerIndex: number) => {
     if (!game || !playerId || answered) return;
     setSelectedAnswer(answerIndex);
     setAnswered(true);
@@ -130,7 +130,13 @@ export default function PlayGame() {
       selected_answer: answerIndex,
       is_correct: correct,
     });
-  };
+  }, [game, playerId, answered]);
+
+  const handleTimeout = useCallback(() => {
+    if (!game || answered) return;
+    // Auto-submit wrong answer (-1) on timeout
+    submitAnswer(-1);
+  }, [game, answered, submitAnswer]);
 
   if (loading) {
     return (
